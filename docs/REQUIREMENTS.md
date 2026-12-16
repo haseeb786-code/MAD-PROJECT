@@ -1,21 +1,34 @@
-# Requirements and traceability
-Instructor: SE4192 semester project guidelines. Topic approval confirmed by owner. Group names and actual deadline not supplied.
-| Requirement | Implementation | Verification status |
+# SE4192 instructor requirements and evidence
+
+| Guideline requirement | Evidence | Status |
 |---|---|---|
-| Problem, target users, scope | README | Defined |
-| Flutter/Dart multiple screens/navigation | lib/main.dart, lib/ui/screens.dart | Written; build pending |
-| Forms, validation, dynamic lists | Profile, activity and journal editors | Widget test written; not run |
-| State management | Provider + CareState | Unit test written; not run |
-| Local data and async | SqliteCareRepository | Device integration test written; not run |
-| REST API | Open Library /search.json, timeout and fallback | Mock tests written; live validation pending |
-| Nontrivial functionality | Date-filtered activity plans, completion, 7-day summaries, observations | Device verification pending |
-| Local reminders | One-time Android inexact notifications, explicit permission, cancellation | Device verification pending |
-| Source and APK | CI prepares Android scaffold and generates source archive + debug APK | Build pending |
-| Report | Actual screenshots, results, architecture, contributions required | Pending |
-| Demonstration | Three students, individual real contributions | Pending |
-## Architecture
-UI -> Provider CareState -> SQLite repository. Resource UI -> HTTP client -> Open Library (public book catalog); no personal records sent. Activity menu -> Android local notification adapter, no clinical advice.
-## Data model
-Activities: id/title/category/date/time/note/completed. Observations: id/date/context/observed mood/note. Settings: key/value. All locally persisted.
-## Tests still needed
-Physical/emulated Android launch, cold restart, reminder permission and delivery, edit/delete, small screen layout, live API success/offline failure, and report screenshots. Do not count any written test as passed until executed. Book results are search metadata, not clinical recommendations. Inexact notifications may be delayed.
+| Project group of 3, 10-week period | User confirmed two students; supervisor submitted a group-size exception request; deadline not supplied | Exception approval pending |
+| Real-world problem, target users, proposed solution | README: caregiver daily activity organization and descriptive records | Defined; owner confirms topic approved |
+| Flutter and Dart mobile app | lib/main.dart, lib/ui/screens.dart, pubspec.yaml, Android build | Passed build |
+| UI components and multiple screens | Material 3, onboarding, dashboard, planning, journal, progress, resources, settings | Implemented |
+| Navigation | NavigationBar, IndexedStack, Navigator routes | Widget and initial device tests passed |
+| Forms and validation | Validated nickname, activity and observation editors | Required nickname widget tested; additional boundary cases not exhaustive |
+| Dynamic data | Date filters, lists, editable records, calculated progress | Unit and Android flow tests passed |
+| Local storage | SQLite repository with activities, observations and settings | Emulator persistence test passed |
+| Async operations | Future, async/await, loading/error states | Implemented, tested repository and API operations |
+| REST API | Open Library read-only book search; HTTP timeout, fallback and retry | Mock success/failure tests passed; live Android request returned 12 results |
+| State management | Provider, ChangeNotifier, busy flags, reload and notifyListeners | Unit and widget tests passed |
+| More than CRUD/static screens | Date selection, weekly completion analytics, notification scheduling, live catalog, offline persistence | Core features implemented |
+| Device reminders | Android local notifications with permission, inexact scheduling, cancellation | Real emulator schedule, delivery, cancellation and notification posting passed |
+| Complete source | Build archive contains generated Android scaffold, dependencies, source, tests and Gradle wrapper | Produced by run 49848674416 |
+| Installable working APK | Android debug APK compiled; initial emulator install and integration tests passed | Latest build passed; standalone launch and persisted dashboard verified in run 49851195576 |
+| Final project report | Private editable report includes scope, technologies, architecture, data/API details, evidence, screenshots and limitations | Eight genuine Android screenshots verified; report delivered separately |
+| Live demonstration covering flows | docs/VIVA.md | Guide prepared; students must perform demo |
+| Individual contribution | Confirmed students listed privately; no invented contributions | Actual personal review and contributions must be accurately recorded |
+| Conclusion and future enhancements | Report includes scope limitations and useful future work | Documented |
+
+## Evidence identifiers
+- Initial successful Android build and 7 unit/widget tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49842382445
+- Initial 2 Android integration tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49842382456
+- Latest build, analysis, unit/widget tests and artifacts: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848674416
+- Live REST and Android reminder tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848385582
+- Expanded Android flow tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848674150
+- Standalone APK launch, persistent dashboard and eight screenshots: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49851195576
+
+## Limits
+Academic synthetic-data demonstration; not production security, diagnosis or treatment. Android debug build, not Play Store release. Physical-phone behavior, notification permission denial, full accessibility testing and exhaustive boundary cases have not been independently verified. The supervisor has submitted a team-size exception; no approval is claimed.
