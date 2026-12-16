@@ -15,8 +15,8 @@
 | State management | Provider, ChangeNotifier, busy flags, reload and notifyListeners | Unit and widget tests passed |
 | More than CRUD/static screens | Date selection, weekly completion analytics, notification scheduling, live catalog, offline persistence | Core features implemented |
 | Device reminders | Android local notifications with permission, inexact scheduling, cancellation | Real emulator schedule, delivery, cancellation and notification posting passed |
-| Complete source | Build archive contains generated Android scaffold, dependencies, source, tests and Gradle wrapper | Produced by run 49848674416 |
-| Installable working APK | Android debug APK compiled; initial emulator install and integration tests passed | Latest build passed; standalone launch and persisted dashboard verified in run 49851195576 |
+| Complete source | Build archive contains generated Android scaffold, dependencies, source, tests and Gradle wrapper | Produced by run 49857102617 |
+| Installable working APK | Android debug APK compiled; initial emulator install and integration tests passed | Latest build passed with zero analyzer issues; standalone launch and persisted dashboard verified in run 49857102617 |
 | Final project report | Private editable report includes scope, technologies, architecture, data/API details, evidence, screenshots and limitations | Eight genuine Android screenshots verified; report delivered separately |
 | Live demonstration covering flows | docs/VIVA.md | Guide prepared; students must perform demo |
 | Individual contribution | Confirmed students listed privately; no invented contributions | Actual personal review and contributions must be accurately recorded |
@@ -25,10 +25,10 @@
 ## Evidence identifiers
 - Initial successful Android build and 7 unit/widget tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49842382445
 - Initial 2 Android integration tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49842382456
-- Latest build, analysis, unit/widget tests and artifacts: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848674416
-- Live REST and Android reminder tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848385582
-- Expanded Android flow tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49848674150
-- Standalone APK launch, persistent dashboard and eight screenshots: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49851195576
+- Latest build, strict analysis (zero issues), unit/widget tests and artifacts: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102617
+- Live REST and Android reminder tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102735
+- Expanded Android flow tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102917
+- Standalone APK launch, persistent dashboard and eight screenshots: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102617
 
 ## Limits
 Academic synthetic-data demonstration; not production security, diagnosis or treatment. Android debug build, not Play Store release. Physical-phone behavior, notification permission denial, full accessibility testing and exhaustive boundary cases have not been independently verified. The supervisor has submitted a team-size exception; no approval is claimed.
