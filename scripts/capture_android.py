@@ -31,7 +31,7 @@ def locate(text, seconds=30, exact=False):
             for n in nodes:
                 attrs=n.attrib
                 label=attrs.get("text","")+" "+attrs.get("content-desc","")
-                if (text.lower()==label.strip().lower() if exact else text.lower() in label.lower()):
+                if (attrs.get('class')=='android.widget.EditText' if text=='@edit' else (text.lower()==label.strip().lower() if exact else text.lower() in label.lower())):
                     bounds=re.findall(r"\d+",attrs.get("bounds",""))
                     if len(bounds)==4:
                         x1,y1,x2,y2=map(int,bounds)
@@ -65,7 +65,7 @@ def swipe_up():
 shell("pm","clear",PACKAGE)
 shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
 capture("01-onboarding","Get started")
-tap("Caregiver nickname")
+tap("@edit")
 shell("input","text","Demo%scaregiver")
 shell("input","keyevent","4")
 tap("Get started")
@@ -76,11 +76,13 @@ except RuntimeError:
     swipe_up()
     tap("Load sample records")
 time.sleep(2)
+shell("input","swipe","160","200","160","500","450")
+time.sleep(1)
 capture("06-dashboard","Today’s progress")
 tap("Plan")
 capture("03-daily-plan","Daily plan")
 tap("New activity")
-capture("02-activity-editor","Activity name")
+capture("02-activity-editor","New activity")
 shell("input","keyevent","4")
 tap("Journal")
 capture("04-journal","Behavior journal")

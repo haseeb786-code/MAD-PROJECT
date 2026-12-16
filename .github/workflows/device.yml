@@ -9,7 +9,8 @@ on:
       - 'integration_test/app_flow_test.dart'
       - 'integration_test/persistence_test.dart'
       - 'test_driver/**'
-      - 'scripts/**'
+      - 'scripts/prepare_android.sh'
+      - 'scripts/device_test.sh'
       - '.github/workflows/device.yml'
   workflow_dispatch:
 permissions:
