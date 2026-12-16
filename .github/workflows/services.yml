@@ -5,7 +5,7 @@ on:
     paths:
       - 'integration_test/services_test.dart'
       - '.github/workflows/services.yml'
-      - 'lib/data/**'
+      - 'lib/**'
   workflow_dispatch:
 permissions:
   contents: read

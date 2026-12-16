@@ -189,10 +189,14 @@ class _ObservationEditorState extends State<ObservationEditor>{
  TextFormField(controller:situation,validator:requiredText,maxLength:80,decoration:const InputDecoration(labelText:'Situation or activity')),
  const SizedBox(height:12),DropdownButtonFormField<String>(value:mood,decoration:const InputDecoration(labelText:'Observed mood'),items:['Not specified','Calm','Happy','Distressed','Tired','Other'].map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>setState(()=>mood=v!)),
  const SizedBox(height:16),TextFormField(controller:note,validator:requiredText,maxLength:600,maxLines:5,decoration:const InputDecoration(labelText:'What did you observe?')),
- FilledButton(onPressed:context.watch<CareState>().busy?null:() async {if(form.currentState!.validate())await safe(context,()async{
- await context.read<CareState>().saveObservation(Observation(id:widget.item?.id,date:widget.item?.date??dayKey(DateTime.now()),context:situation.text.trim(),mood:mood,note:note.text.trim()));
- if(context.mounted)Navigator.pop(context);
- });},child:const Text('Save observation'))
+ FilledButton(onPressed:context.watch<CareState>().busy?null:() async {
+   if (form.currentState!.validate()) {
+     await safe(context,()async{
+       await context.read<CareState>().saveObservation(Observation(id:widget.item?.id,date:widget.item?.date??dayKey(DateTime.now()),context:situation.text.trim(),mood:mood,note:note.text.trim()));
+       if(context.mounted)Navigator.pop(context);
+     });
+   }
+ },child:const Text('Save observation'))
  ])));
 }
 

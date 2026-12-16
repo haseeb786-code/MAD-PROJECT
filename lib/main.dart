@@ -30,8 +30,10 @@ class Gate extends StatelessWidget {
   @override Widget build(BuildContext context) {
     final state=context.watch<CareState>();
     if(state.loading) return const Scaffold(body:Center(child:CircularProgressIndicator()));
-    if(state.error!=null) return Scaffold(body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
-      Text(state.error!),FilledButton(onPressed:state.initialize,child:const Text('Retry'))])));
+    if (state.error != null) {
+      return Scaffold(body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        Text(state.error!),FilledButton(onPressed:state.initialize,child:const Text('Retry'))])));
+    }
     return state.profile.isEmpty?const ProfileScreen():const HomeScreen();
   }
 }
