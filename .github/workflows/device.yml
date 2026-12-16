@@ -2,6 +2,15 @@ name: Android device verification
 on:
   push:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'pubspec.yaml'
+      - 'test/**'
+      - 'integration_test/app_flow_test.dart'
+      - 'integration_test/persistence_test.dart'
+      - 'test_driver/**'
+      - 'scripts/**'
+      - '.github/workflows/device.yml'
   workflow_dispatch:
 permissions:
   contents: read
