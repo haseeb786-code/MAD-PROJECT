@@ -1,18 +1,13 @@
 # ASD Care Companion
+SE4192 Mobile Application Development • standalone semester project
 
-SE4192 — Mobile Application Development semester project (CUST).
+Care Companion helps a caregiver organize daily routines and therapy activities, record descriptive observations and review activity completion. Topic approval is confirmed by the project owner. Use synthetic data only; not a clinical, diagnostic or treatment tool. No FYP or DS dependencies.
 
-**Topic approved by instructor, as confirmed by the project owner.** Standalone academic Flutter/Dart app; not an FYP module.
+## Development status
+Initial implementation includes demo onboarding, navigation, activity creation/editing/completion, journal, seven-day summaries, SQLite, Provider, REST book discovery with offline suggestions and Android local notification scheduling. Tests are written but their execution and Android runtime behavior are not yet confirmed.
 
-## Problem and users
-Caregivers need a simple way to organize daily routines and therapy activities, record observations, and review completion patterns. The app is an educational demonstration using synthetic data, not a medical or diagnostic system.
+## Build and verification
+The GitHub Actions Android workflow prepares a Flutter Android scaffold, installs dependencies, analyzes the app, runs unit/widget tests, builds a debug APK and uploads a source archive containing the generated Android project. A debug APK is appropriate for academic device testing; actual install/launch and reminder delivery still require verification. See docs/REQUIREMENTS.md for traceability and remaining evidence. To build locally on a machine with Flutter 3.29.3 and Android SDK: run bash scripts/prepare_android.sh, flutter pub get, flutter analyze, flutter test and flutter build apk --debug.
 
-## Planned acceptance criteria
-- Flutter navigation, validated forms, dynamic lists and Provider state management
-- SQLite offline persistence, asynchronous operations, REST resource retrieval and fallback
-- Routine/therapy tracking, behavioral journal, weekly progress, reminder handling, settings
-- Verified Android APK, source code, actual testing evidence and final report
-- Three group members' real contributions and live demonstration (names and deadline pending)
-
-## Status
-Repository initialized. Implementation and verification follow. No tests or APK claimed yet.
+## Report and group
+Group names, submission deadline, actual individual contributions, screenshots and executed test results remain to be collected. No test passes or verified APK are claimed here.

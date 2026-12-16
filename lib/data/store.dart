@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+String dayKey(DateTime date) =>
+    '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+class Activity {
+  final int? id;
+  final String title, kind, date, time, note;
+  final bool done;
+  const Activity({this.id, required this.title, required this.kind,
+    required this.date, this.time = '09:00', this.note = '', this.done = false});
+  factory Activity.fromMap(Map<String, Object?> m) => Activity(
+    id: m['id'] as int, title: m['title'] as String, kind: m['kind'] as String,
+    date: m['date'] as String, time: m['time'] as String,
+    note: m['note'] as String, done: m['done'] == 1);
+  Map<String, Object?> toMap() => {'title':title,'kind':kind,'date':date,
+    'time':time,'note':note,'done':done ? 1 : 0};
+  Activity withDone(bool value) => Activity(id:id,title:title,kind:kind,
+    date:date,time:time,note:note,done:value);
+}
+
+class Observation {
+  final int? id;
+  final String date, context, mood, note;
+  const Observation({this.id,required this.date,required this.context,
+    required this.mood,required this.note});
+  factory Observation.fromMap(Map<String,Object?> m) => Observation(
+    id:m['id'] as int,date:m['date'] as String,context:m['context'] as String,
+    mood:m['mood'] as String,note:m['note'] as String);
+  Map<String,Object?> toMap()=>{'date':date,'context':context,'mood':mood,'note':note};
+}
+
+abstract class CareRepository {
+  Future<List<Activity>> activities();
+  Future<List<Observation>> observations();
+  Future<String?> getSetting(String key);
+  Future<void> setSetting(String key,String value);
+  Future<int> saveActivity(Activity item);
+  Future<void> removeActivity(int id);
+  Future<void> saveObservation(Observation item);
+  Future<void> removeObservation(int id);
+}
+
+class SqliteCareRepository implements CareRepository {
+  Database? _db;
+  Future<Database> get db async => _db ??= await openDatabase(
+    p.join(await getDatabasesPath(),'care_companion.db'),version:1,
+    onCreate:(db,version) async {
+      await db.execute('CREATE TABLE activities (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, kind TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL, note TEXT NOT NULL, done INTEGER NOT NULL)');
+      await db.execute('CREATE TABLE observations (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, context TEXT NOT NULL, mood TEXT NOT NULL, note TEXT NOT NULL)');
+      await db.execute('CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    });
+  @override Future<List<Activity>> activities() async =>
+    (await (await db).query('activities',orderBy:'date DESC, time ASC')).map(Activity.fromMap).toList();
+  @override Future<List<Observation>> observations() async =>
+    (await (await db).query('observations',orderBy:'date DESC, id DESC')).map(Observation.fromMap).toList();
+  @override Future<String?> getSetting(String key) async {
+    final rows=await (await db).query('settings',where:'key = ?',whereArgs:[key]);
+    return rows.isEmpty ? null : rows.first['value'] as String;
+  }
+  @override Future<void> setSetting(String key,String value) async {
+    await (await db).insert('settings',{'key':key,'value':value},conflictAlgorithm:ConflictAlgorithm.replace);
+  }
+  @override Future<int> saveActivity(Activity item) async {
+    final d=await db;
+    if(item.id==null) return d.insert('activities',item.toMap());
+    await d.update('activities',item.toMap(),where:'id = ?',whereArgs:[item.id]);
+    return item.id!;
+  }
+  @override Future<void> removeActivity(int id) async {
+    await (await db).delete('activities',where:'id = ?',whereArgs:[id]);
+  }
+  @override Future<void> saveObservation(Observation item) async {
+    final d=await db;
+    if(item.id==null) {await d.insert('observations',item.toMap());}
+    else {await d.update('observations',item.toMap(),where:'id = ?',whereArgs:[item.id]);}
+  }
+  @override Future<void> removeObservation(int id) async {
+    await (await db).delete('observations',where:'id = ?',whereArgs:[id]);
+  }
+}
+
+class CareState extends ChangeNotifier {
+  final CareRepository repository;
+  CareState(this.repository);
+  List<Activity> activities=[];
+  List<Observation> observations=[];
+  String profile='';
+  bool loading=true, busy=false;
+  String? error;
+  Future<void> initialize() async {
+    loading=true; error=null; notifyListeners();
+    try {
+      profile=await repository.getSetting('profile') ?? '';
+      await _reload();
+    } catch(e) {error='Could not open saved records. Please retry.';}
+    finally {loading=false;notifyListeners();}
+  }
+  Future<void> _reload() async {
+    activities=await repository.activities();
+    observations=await repository.observations();
+  }
+  Future<T> _change<T>(Future<T> Function() action) async {
+    if(busy) throw StateError('Another change is in progress.');
+    busy=true;notifyListeners();
+    try {final result=await action();await _reload();return result;}
+    finally {busy=false;notifyListeners();}
+  }
+  Future<void> setProfile(String value) => _change(() async {
+    await repository.setSetting('profile',value);profile=value;
+  });
+  Future<int> saveActivity(Activity item) => _change(()=>repository.saveActivity(item));
+  Future<void> deleteActivity(int id)=>_change(()=>repository.removeActivity(id));
+  Future<void> saveObservation(Observation item)=>_change(()=>repository.saveObservation(item));
+  Future<void> deleteObservation(int id)=>_change(()=>repository.removeObservation(id));
+  List<Activity> forDay(DateTime date)=>activities.where((a)=>a.date==dayKey(date)).toList();
+  double completion(DateTime date) {
+    final all=forDay(date);
+    return all.isEmpty?0:all.where((a)=>a.done).length/all.length;
+  }
+  Future<void> addDemo() => _change(() async {
+    final today=dayKey(DateTime.now());
+    if(activities.any((a)=>a.date==today)) return;
+    for(final a in [
+      Activity(title:'Morning routine',kind:'Routine',date:today,time:'08:00'),
+      Activity(title:'Reading together',kind:'Routine',date:today,time:'10:00',done:true),
+      Activity(title:'Communication practice',kind:'Therapy',date:today,time:'15:00'),
+    ]) {await repository.saveActivity(a);}
+    await repository.saveObservation(Observation(date:today,context:'Reading together',mood:'Calm',note:'Example observation for demonstration.'));
+  });
+}
