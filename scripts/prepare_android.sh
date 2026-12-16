@@ -29,8 +29,9 @@ if 'android.permission.POST_NOTIFICATIONS' not in s:
 p=Path('android/app/build.gradle.kts')
 if not p.exists(): raise SystemExit('Expected Kotlin DSL Android scaffold')
 s=p.read_text()
+s=s.replace('ndkVersion = flutter.ndkVersion', 'ndkVersion = "27.0.12077973"')
 if 'isCoreLibraryDesugaringEnabled' not in s:
   s=s.replace('compileOptions {','compileOptions {\n        isCoreLibraryDesugaringEnabled = true',1)
   s += '\n dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
-  p.write_text(s)
+p.write_text(s)
 PY

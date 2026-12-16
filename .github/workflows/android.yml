@@ -30,7 +30,7 @@ jobs:
       - name: Build Android APK
         run: flutter build apk --debug
       - name: Archive full project
-        run: zip -r MAD-PROJECT-source.zip lib test integration_test android docs scripts pubspec.yaml pubspec.lock analysis_options.yaml README.md .gitignore .github -x '*/.gradle/*' '*/build/*' '*/local.properties'
+        run: zip -r MAD-PROJECT-source.zip lib test integration_test test_driver android docs scripts pubspec.yaml pubspec.lock analysis_options.yaml README.md .gitignore .github -x '*/.gradle/*' '*/build/*' '*/.cxx/*' '*/local.properties'
       - uses: actions/upload-artifact@v4
         with:
           name: Care-Companion-Android
