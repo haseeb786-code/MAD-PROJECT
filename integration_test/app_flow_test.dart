@@ -18,11 +18,15 @@ void main(){
    await tester.enterText(find.widgetWithText(TextFormField,'Activity name'),'Demo reading');
    await tester.ensureVisible(find.text('Save activity'));
 
+   await tester.pumpAndSettle();
    await tester.tap(find.text('Save activity'));
    await tester.pumpAndSettle();
    expect(find.text('Demo reading'),findsWidgets);
    final tile=find.ancestor(of:find.text('Demo reading').first,matching:find.byType(ListTile));
-   await tester.tap(find.descendant(of:tile,matching:find.byType(Checkbox)));
+   final box = find.descendant(of:tile,matching:find.byType(Checkbox));
+   await tester.ensureVisible(box);
+   await tester.pumpAndSettle();
+   await tester.tap(box.hitTestable());
    await tester.pumpAndSettle();
    expect(tester.widget<Checkbox>(find.descendant(of:tile,matching:find.byType(Checkbox))).value,isTrue);
 
@@ -32,6 +36,7 @@ void main(){
    await tester.enterText(find.widgetWithText(TextFormField,'Situation or activity'),'Reading together');
    await tester.enterText(find.widgetWithText(TextFormField,'What did you observe?'),'Synthetic example: completed reading activity.');
    await tester.ensureVisible(find.text('Save observation'));
+   await tester.pumpAndSettle();
    await tester.tap(find.text('Save observation'));await tester.pumpAndSettle();
    expect(find.text('Reading together'),findsWidgets);
 

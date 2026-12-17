@@ -89,7 +89,16 @@ shell("am","force-stop",PACKAGE)
 shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
 capture("08-persisted-dashboard","Hello, Amina")
 for number,role,name in [('09','Caretaker','Bilal'),('10','Physician','Dr. Noor'),('11','Therapist','Sara')]:
-    tap("Switch profile")
+    # Android exposes both toolbar buttons without Flutter tooltip text.
+    toolbar = []
+    for node in ET.fromstring(dump()).iter('node'):
+        if node.get('class') == 'android.widget.Button':
+            left, top, right, bottom = map(int, re.findall(r"\d+",node.get('bounds')))
+            toolbar.append((top,left,(left+right)//2,(top+bottom)//2))
+    first, second = sorted(toolbar)[:2]
+    assert first[0] == second[0] and first[1] < second[1], toolbar
+    shell('input','tap',str(first[2]),str(first[3]))
+    locate('Choose a profile')
     try:
         tap(role,6)
     except RuntimeError:
