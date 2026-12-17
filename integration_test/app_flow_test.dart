@@ -7,10 +7,8 @@ void main(){
  testWidgets('Android onboarding, planning, journal and progress', (tester) async {
    await app.main();
    await tester.pumpAndSettle();
-   if(find.text('Get started').evaluate().isNotEmpty){
-
-     await tester.enterText(find.byType(TextFormField),'Demo caregiver');
-     await tester.tap(find.text('Get started'));
+   if(find.text('Parent').evaluate().isNotEmpty && find.text('Choose a profile').evaluate().isNotEmpty){
+     await tester.tap(find.text('Parent'));
      await tester.pumpAndSettle();
    }
    await tester.tap(find.text('Plan'));

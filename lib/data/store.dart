@@ -82,18 +82,53 @@ class SqliteCareRepository implements CareRepository {
   }
 }
 
+enum CareRole {
+  parent('Parent', 'Amina', 'Organize the daily plan'),
+  caretaker('Caretaker', 'Bilal', 'Check off tasks and log observations'),
+  physician('Physician', 'Dr. Noor', 'Review the journal and progress'),
+  therapist('Therapist', 'Sara', 'Plan and track therapy sessions');
+
+  const CareRole(this.label, this.nickname, this.summary);
+  final String label, nickname, summary;
+  bool get canPlan => this == parent || this == therapist;
+  bool get canLog => this != physician;
+  bool manages(String kind) => this == parent || (this == therapist && kind == 'Therapy');
+  bool canCheck(String kind) => manages(kind) || this == caretaker;
+}
+
 class CareState extends ChangeNotifier {
   final CareRepository repository;
   CareState(this.repository);
   List<Activity> activities=[];
   List<Observation> observations=[];
   String profile='';
+  CareRole role = CareRole.parent;
+  final names = <CareRole,String>{};
+  Future<void> signIn(CareRole selected) => _change(() async {
+    await repository.setSetting('activeRole', selected.name);
+    role = selected;
+    profile = names[selected] ?? selected.nickname;
+  });
+  Future<void> signOut() => _change(() async {
+    await repository.setSetting('activeRole', '');
+    profile = '';
+  });
   bool loading=true, busy=false;
   String? error;
   Future<void> initialize() async {
     loading=true; error=null; notifyListeners();
     try {
-      profile=await repository.getSetting('profile') ?? '';
+      for (final item in CareRole.values) {
+        names[item] = await repository.getSetting('name.${item.name}') ?? item.nickname;
+      }
+      final active = await repository.getSetting('activeRole');
+      profile = '';
+      for (final item in CareRole.values) {
+        if (item.name == active) {
+          role = item;
+          profile = names[item]!;
+        }
+      }
       await _reload();
     } catch(e) {error='Could not open saved records. Please retry.';}
     finally {loading=false;notifyListeners();}
@@ -109,7 +144,7 @@ class CareState extends ChangeNotifier {
     finally {busy=false;notifyListeners();}
   }
   Future<void> setProfile(String value) => _change(() async {
-    await repository.setSetting('profile',value);profile=value;
+    await repository.setSetting('name.${role.name}',value);names[role]=value;profile=value;
   });
   Future<int> saveActivity(Activity item) => _change(()=>repository.saveActivity(item));
   Future<void> deleteActivity(int id)=>_change(()=>repository.removeActivity(id));

@@ -64,12 +64,9 @@ def swipe_up():
 # Test the actual compiled APK, not an integration-test entrypoint.
 shell("pm","clear",PACKAGE)
 shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
-capture("01-onboarding","Get started")
-tap("@edit")
-shell("input","text","Demo%scaregiver")
-shell("input","keyevent","4")
-tap("Get started")
-capture("07-standalone-launch","Hello, Demo caregiver")
+capture("01-onboarding","Choose a profile")
+tap("Parent")
+capture("07-standalone-launch","Hello, Amina")
 try:
     tap("Load sample records",8)
 except RuntimeError:
@@ -90,5 +87,13 @@ tap("Progress")
 capture("05-progress","Weekly progress")
 shell("am","force-stop",PACKAGE)
 shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
-capture("08-persisted-dashboard","Hello, Demo caregiver")
-print("STANDALONE_UI_VERIFICATION_COMPLETE",flush=True)
+capture("08-persisted-dashboard","Hello, Amina")
+for number,role,name in [('09','Caretaker','Bilal'),('10','Physician','Dr. Noor'),('11','Therapist','Sara')]:
+    tap("Switch profile")
+    try:
+        tap(role,6)
+    except RuntimeError:
+        swipe_up()
+        tap(role)
+    capture(number+"-"+role.lower(),"Hello, "+name)
+print("STANDALONE_UI_VERIFICATION_COMPLETE" ,flush=True)
