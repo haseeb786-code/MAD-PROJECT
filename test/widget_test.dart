@@ -6,11 +6,14 @@ import 'care_test.dart' show FakeRepository;
 
 void main() {
   testWidgets('four profiles use one plan with distinct actions', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(CareApp(repository: FakeRepository()));
     await tester.pumpAndSettle();
     Future<void> tap(String label) async {
       final target = find.text(label).last;
       await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
