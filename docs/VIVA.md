@@ -21,3 +21,14 @@ Use fictional information on a single Android device. Passwords are in README.md
 - Kya yeh secure hospital login hai? Nahi. Passwords classroom demo ke hain. Data aik hi device par hai aur real patient records allowed nahi hain.
 
 Each approved student should explain their actual work, show a relevant file and answer a follow-up question. Do not claim work done by someone else.
+
+## Case review after the practice demo
+
+1. Parent opens Case review. Show the snapshot. The submit button is disabled until Allow review is selected. Enter “Played a ball game at home” and submit.
+2. Go back to Home. Tap the switch-account icon beside Settings and sign in as Therapist. Open Case review and enter “Took turns with one prompt”. Submit assessment.
+3. Switch to Physician. For a revision demo enter “How many turns?” and choose Request more detail. The Therapist can submit again, for example “Four turns, one supported”. Show that the version increases.
+4. As Physician write “Bring the activity summary next time” and choose Release to family. The parent receives this note, not the staff draft.
+5. As Parent confirm the follow-up. This only confirms a simulated date on the device. Use Clear and start again after demonstrating the final status. This clears the review only.
+6. As Caretaker show that the review card is absent. Home practice and journaling remain available.
+
+Roman Urdu: Parent pehle permission deta hai. Therapist observation submit karta hai. Physician agar detail kam ho to wapas bhej sakta hai. Parent ko sirf released summary milti hai. Follow-up date demo hai, hospital booking nahi.

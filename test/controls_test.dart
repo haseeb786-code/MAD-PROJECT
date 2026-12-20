@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:asd_care_companion/data/store.dart';
 import 'package:asd_care_companion/data/reminders.dart';
-import 'package:asd_care_companion/ui/screens.dart';
 import 'package:asd_care_companion/main.dart';
 import 'care_test.dart' show FakeRepository;
 

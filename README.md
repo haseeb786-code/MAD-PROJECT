@@ -1,4 +1,4 @@
-# ASD Care Companion 2.0
+# ASD Care Companion 2.1
 
 SE4192 Mobile Application Development, Flutter and Dart for Android.
 
@@ -44,3 +44,9 @@ The APK is under build/app/outputs/flutter-apk. On a disposable Android emulator
 - docs/VIVA.md gives a demonstration script. docs/REQUIREMENTS.md maps the guidelines to evidence.
 
 This semester app runs independently of the FYP and Data Science projects.
+
+## Case review
+
+This is a classroom adaptation of intake, therapist observation, physician review and family follow-up. See docs/ALIGNMENT.md for the scope. Open **Case review** from Home as Parent. Select **Allow review**, enter a fictional observation and submit. A snapshot links the last seven days of activity and journal counts and the most recent acknowledged practice rate to the intake. The therapist records assessment notes. The physician can return an incomplete assessment or release a family summary. The parent confirms the follow-up date. The caretaker sees no intake card.
+
+The case and practice workflows are separate. Withdrawing permission clears only the case review, including its snapshot and follow-up. It does not delete practice or journal records. The date seven calendar days from release is a classroom example, not a booked appointment. No patient identity, clinic, health service or FYP endpoint is connected.

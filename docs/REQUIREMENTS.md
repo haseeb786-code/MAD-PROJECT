@@ -19,3 +19,10 @@ The instructor’s five sections are the basis of this checklist. Passwords, rol
 | 3. Demonstration and technical questions | docs/VIVA.md covers the whole flow, code concepts and hands-on rehearsal. Live participation remains a student responsibility. |
 | 4. Report | Private report covers title, members, problem, objectives, users, solution, features, stack, design, screenshots, storage, API, testing, contributions, conclusion and future work. Students must confirm personal contributions. |
 | 5. Only three main deliverables | Submit ZIP, APK and DOCX. Supporting notes stay inside the ZIP. |
+
+## Extended checks in 2.1
+
+- Permission, withdrawal, staff-only assessment fields, returned assessment, version increase, release and follow-up date arithmetic are in test/review_test.dart.
+- Navigation, date and category filters, editor validation, journal changes, nickname, sign out and profile controls are in test/controls_test.dart.
+- docs/ALIGNMENT.md identifies the December 19 design themes demonstrated and the clinical functions intentionally excluded.
+- docs/VERIFICATION.md in the packaged source records actual results. The live demonstration and attribution are personal responsibilities.
