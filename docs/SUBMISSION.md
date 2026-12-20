@@ -1,17 +1,5 @@
 # Submission checklist
 
-Course: SE4192 Mobile Application Development. Approved topic: ASD Care Companion (owner confirmation).
+Submit only the complete Flutter source ZIP, matching installable Android APK and final report. The setup notes, test scripts, evidence and rehearsal guide belong inside the source archive. Keep private registration numbers in the report.
 
-## Required items
-1. Complete Flutter/Dart project archive, including generated Android scaffold, pubspec and lockfile. Obtain it from the successful Android build artifact.
-2. Working Android APK (debug build for academic demonstration).
-3. Project report with actual screen captures and verified test outcomes. The editable report is delivered separately.
-
-## Build and evidence
-The application is isolated from the FYP and Data Science project. It uses synthetic data. Automated build and device verification workflows are in .github/workflows. The latest successful build at commit be751273e34d8bd82150fa7a708b36f244042b94 is recorded in run 49857102617; Android flow checks in 49857102917, live API and reminders in 49857102735, and eight genuine standalone APK screenshots in 49857102617.
-
-## Academic requirements
-Two students have been identified for the report. The instructor's guideline specifies three students. The supervisor submitted an individual/reduced-team exception request; approval is still pending. Participation and individual contributions must be explained honestly by the students in the live demonstration.
-
-## Demonstration
-See VIVA.md (study aid, not a mandatory submission deliverable).
+Use the same app version for the live demonstration and the report figures. Before submitting, verify the approved roster and personal contributions. Both approved presenters should be able to explain their work and demonstrate the complete flow. The instructor described a ten-week project worth 10% of the course.

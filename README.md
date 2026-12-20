@@ -1,26 +1,46 @@
-# ASD Care Companion
+# ASD Care Companion 2.0
 
-SE4192 — Mobile Application Development standalone semester project
+SE4192 Mobile Application Development, Flutter and Dart for Android.
 
-Care Companion helps caregivers organize daily routines and therapy activities, record descriptive observations, and review completion. Approved topic as confirmed by the project owner. Use synthetic data only; not a clinical, diagnostic or treatment tool. No FYP or DS dependencies.
+A parent may set a practice goal at home while a therapist designs the exercise, a caretaker leads the activity and a physician reviews the record. A paper checklist loses the link between the original goal, the recorded attempts and the response. This app keeps that sequence visible on one shared demonstration device. Use fictional data only.
 
-## App features
-- Demo caregiver profile, dashboard, date-filtered activity planning and completion
-- Behavior journal, seven-day calculated progress and local SQLite persistence
-- Provider state management, validated forms and navigation
-- Live Open Library book search, loading and offline fallback
-- Android local reminders with permission, scheduling and cancellation
+## Try the handoff
 
-## Build and verification
-Flutter 3.29.3, Dart, Android SDK, Provider, sqflite, HTTP and local notifications. CI generates the Android scaffold, resolves dependencies, runs strict Flutter analysis (zero issues), executes unit/widget tests, builds an Android debug APK and archives the complete Flutter project.
+Choose a role and enter its case-sensitive classroom password.
 
-- Latest APK and full project source archive: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102617
-- Initial Android integration tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49842382456
-- Live API and local notification test: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102735
-- Expanded Android flow tests: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102917
-- Standalone app launch and eight genuine screenshots: https://github.com/haseeb786-code/MAD-PROJECT/actions/runs/49857102617
+| Profile | Demo password | Team practice responsibility |
+| --- | --- | --- |
+| Parent | Home4826 | Define a target and acknowledge the final response |
+| Therapist | Play6194 | Write instructions and set the attempt count |
+| Caretaker | Care5732 | Run the timer, classify attempts and submit an observation |
+| Physician | View8275 | Compare outcomes with the target and return feedback |
 
-To build locally with Flutter and Android SDK: run bash scripts/prepare_android.sh, flutter pub get, flutter analyze, flutter test and flutter build apk --debug. The downloadable project ZIP already includes the generated Android folder. The app is an academic demo, not production-ready clinical software.
+Select **Team practice** on Home. Follow **Switch profile** after each handoff, then reopen **Team practice**. Start with the parent and end with the parent. A fresh launch requires a password. The existing session data stays on this device. The credentials are public test fixtures. There is no server authentication, encrypted clinical storage, diagnosis or prescribing.
 
-## Submission
-See docs/REQUIREMENTS.md for instructor traceability, docs/SUBMISSION.md for the submission checklist, and docs/VIVA.md for demo preparation. The required report is supplied separately, and the two confirmed students must personally participate in the live demonstration. Group-size exception approval is pending.
+## Build and verify
+
+Use Flutter 3.29.3, JDK 17 and an Android SDK with a connected Android device or emulator. Open the folder containing pubspec.yaml. The submission ZIP includes the Android scaffold. For a fresh GitHub checkout, run `bash scripts/prepare_android.sh` first if the android folder is absent.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug
+flutter run
+```
+
+The APK is under build/app/outputs/flutter-apk. On a disposable Android emulator, run flutter test with integration_test/persistence_test.dart and integration_test/app_flow_test.dart separately. The services test uses the network and notification permission. The CI screenshot script resets the disposable emulator's app data and display size. Do not run that script on a personal device.
+
+## Project map
+
+- lib/main.dart sets up Provider, Material 3 and the sign-in gate.
+- lib/data/access.dart verifies the selected demo profile in a worker isolate.
+- lib/data/round.dart models practice stages, counts and percentages.
+- lib/data/store.dart validates changes, tracks roles and persists shared SQLite data.
+- lib/ui/team.dart implements sign-in, timed practice, feedback and history.
+- lib/ui/screens.dart contains the dashboard, daily plan, journal, seven-day chart, reading shelf and settings.
+- lib/data/resources.dart issues a fixed Open Library search for autism caregivers. No user content is sent.
+- lib/data/reminders.dart schedules one-time, inexact local Android reminders.
+- docs/VIVA.md gives a demonstration script. docs/REQUIREMENTS.md maps the guidelines to evidence.
+
+This semester app runs independently of the FYP and Data Science projects.
