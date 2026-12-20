@@ -46,9 +46,9 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash scripts/device_test.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Device-verification
-          path: screenshots/
+          script: |
+            adb shell wm size 1080x1920
+            adb shell wm density 300
+            adb shell settings put secure show_ime_with_hard_keyboard 0
+            flutter test integration_test/persistence_test.dart -d emulator-5554
+            flutter test integration_test/app_flow_test.dart -d emulator-5554
