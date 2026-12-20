@@ -34,7 +34,7 @@ void main(){
  });
  test('state reload after mutation',()async{
    final repo=FakeRepository();final state=CareState(repo);
-   await state.initialize();await state.setProfile('Demo');
+   await state.initialize();await state.signIn(CareRole.parent,'Home4826');await state.setProfile('Demo');
    await state.saveActivity(const Activity(title:'Read',kind:'Routine',date:'2026-12-16'));
    expect(state.activities.length,1);
    await state.deleteActivity(state.activities.first.id!);expect(state.activities,isEmpty);

@@ -1,3 +1,4 @@
+import 'team.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:http/http.dart' as http;
@@ -20,40 +21,6 @@ Widget heading(BuildContext context,String title,String description)=>Column(
  crossAxisAlignment:CrossAxisAlignment.start,children:[
  Text(title,style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.bold,color:ink)),
  const SizedBox(height:6),Text(description,style:Theme.of(context).textTheme.bodyLarge)]);
-
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
-  static const icons = [Icons.family_restroom, Icons.volunteer_activism_outlined,
-    Icons.medical_services_outlined, Icons.self_improvement];
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<CareState>();
-    return Scaffold(body: SafeArea(child: Center(child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Row(children: [Icon(Icons.favorite_outline, color: teal),
-            SizedBox(width: 8), Text('Care Companion', style: TextStyle(color: teal, fontWeight: FontWeight.bold))]),
-          const SizedBox(height: 18),
-          heading(context, 'Choose a profile', 'Tap a role to sign in to the shared demo.'),
-          const SizedBox(height: 12),
-          for (final role in CareRole.values)
-            Card(child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              leading: CircleAvatar(backgroundColor: const Color(0xffd9eee7),
-                child: Icon(icons[role.index], color: teal)),
-              title: Text(role.label, style: const TextStyle(fontWeight: FontWeight.bold, color: ink)),
-              subtitle: Text('${state.names[role] ?? role.nickname} · ${role.summary}'),
-              trailing: const Icon(Icons.chevron_right, size: 18),
-              onTap: state.busy ? null : () => safe(context, () => state.signIn(role)),
-            )),
-          const SizedBox(height: 12),
-          const Text('Local demo only. All roles share fictional records on this device.',
-            textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 13)),
-        ])),
-    ))));
-  }
-}
 
 class HomeScreen extends StatefulWidget{
  const HomeScreen({super.key});
@@ -79,9 +46,10 @@ class Dashboard extends StatelessWidget{
  final state=context.watch<CareState>();final today=state.forDay(DateTime.now());final count=today.where((a)=>a.done).length;
  return ListView(padding:const EdgeInsets.all(20),children:[
  heading(context,'Hello, ${state.profile}', '${pretty(DateTime.now())} · ${state.role.summary}'),
+ const TeamTile(),
  if(state.role==CareRole.physician) ...[
    const SizedBox(height:12),
-   Card(child:ListTile(leading:const Icon(Icons.visibility_outlined),title:const Text('Read-only review'),
+   Card(child:ListTile(leading:const Icon(Icons.visibility_outlined),title:const Text('Plan and journal overview'),
      subtitle:Text('${state.observations.length} journal entries • ${state.activities.where((a)=>a.kind=="Therapy" && a.done).length} completed sessions overall'))),
  ],
  if(state.role==CareRole.therapist)

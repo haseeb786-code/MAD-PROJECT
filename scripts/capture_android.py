@@ -61,48 +61,86 @@ def swipe_up():
     shell("input","swipe","160","500","160","220","450")
     time.sleep(1)
 
-# Test the actual compiled APK, not an integration-test entrypoint.
+# Disposable CI emulator only. Use a tall phone viewport for the report.
+shell("wm","size","1080x2400")
+shell("wm","density","390")
+shell("settings","put","secure","show_ime_with_hard_keyboard","0")
+def start():
+    shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
+def enter(value):
+    tap('@edit')
+    shell('input','text',value.replace(' ','%s'))
+    time.sleep(1)
+    if 'mInputShown=true' in shell('dumpsys','input_method'):
+        shell('input','keyevent','4')
+        time.sleep(1)
+def click(label):
+    for _ in range(3):
+        try:
+            x,y,_=locate(label,5,exact=True)
+            shell('input','tap',str(x),str(y))
+            time.sleep(1.1)
+            return
+        except RuntimeError:
+            shell('input','swipe','480','1850','480','630','400')
+    tap(label)
+def login(role):
+    pw={'Parent':'Home4826','Therapist':'Play6194','Caretaker':'Care5732','Physician':'View8275'}[role]
+    tap(role)
+    enter(pw)
+    click('Sign in')
+    locate('Team practice',60)
+def switch(role):
+    click('Switch profile')
+    login(role)
+    tap('Team practice')
+
 shell("pm","clear",PACKAGE)
-shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
-capture("01-onboarding","Choose a profile")
-tap("Parent")
-capture("07-standalone-launch","Hello, Amina")
-try:
-    tap("Load sample records",8)
-except RuntimeError:
-    swipe_up()
-    tap("Load sample records")
-time.sleep(2)
-shell("input","swipe","160","200","160","500","450")
-time.sleep(1)
-capture("06-dashboard","Today’s progress")
-tap("Plan")
-capture("03-daily-plan","Daily plan")
-tap("New activity")
-capture("02-activity-editor","New activity")
-shell("input","keyevent","4")
-tap("Journal")
-capture("04-journal","Behavior journal")
-tap("Progress")
-capture("05-progress","Weekly progress")
+start()
+capture("01-login","Welcome back")
+enter('Incorrect')
+click('Sign in')
+capture("02-rejected","Incorrect password")
+login('Parent')
+tap('Load sample records')
+capture('03-dashboard','1 of 3 complete')
+click('Plan')
+capture('04-plan','Daily plan')
+tap('New activity')
+capture('05-editor','New activity')
+shell('input','keyevent','4')
+click('Journal')
+capture('06-journal','Behavior journal')
+click('Progress')
+capture('07-progress','Weekly progress')
 shell("am","force-stop",PACKAGE)
-shell("am","start","-W","-n",PACKAGE+"/.MainActivity")
-capture("08-persisted-dashboard","Hello, Amina")
-for number,role,name in [('09','Caretaker','Bilal'),('10','Physician','Dr. Noor'),('11','Therapist','Sara')]:
-    # Android exposes both toolbar buttons without Flutter tooltip text.
-    toolbar = []
-    for node in ET.fromstring(dump()).iter('node'):
-        if node.get('class') == 'android.widget.Button':
-            left, top, right, bottom = map(int, re.findall(r"\d+",node.get('bounds')))
-            toolbar.append((top,left,(left+right)//2,(top+bottom)//2))
-    first, second = sorted(toolbar)[:2]
-    assert first[0] == second[0] and first[1] < second[1], toolbar
-    shell('input','tap',str(first[2]),str(first[3]))
-    locate('Choose a profile')
-    try:
-        tap(role,6)
-    except RuntimeError:
-        swipe_up()
-        tap(role)
-    capture(number+"-"+role.lower(),"Hello, "+name)
-print("STANDALONE_UI_VERIFICATION_COMPLETE" ,flush=True)
+start()
+locate("Welcome back")
+login('Parent')
+capture('08-reopened','1 of 3 complete')
+tap('Team practice')
+enter('Take turns with a ball')
+capture('09-goal','Independent target')
+click('Send to therapist')
+switch('Therapist')
+enter('Roll the ball back and forth')
+capture('10-design','Total attempts')
+click('Assign to caretaker')
+switch('Caretaker')
+click('Start timer')
+click('Independent')
+click('Supported')
+capture('11-live','2 of 4 attempts')
+click('Independent')
+click('Independent')
+enter('Waited calmly between turns')
+click('Send for review')
+switch('Physician')
+enter('Please bring the activity summary next time')
+capture('12-review','75% independent')
+click('Send feedback')
+switch('Parent')
+capture('13-response','Acknowledge and finish')
+click('Acknowledge and finish')
+capture('14-history','75% independent across')
+print('STANDALONE_UI_VERIFICATION_COMPLETE',flush=True)

@@ -1,12 +1,13 @@
 name: asd_care_companion
 description: A standalone caregiver organization demo for SE4192.
 publish_to: none
-version: 1.1.0+2
+version: 2.0.0+3
 environment:
   sdk: '>=3.7.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
+  cryptography: 2.7.0
   provider: ^6.1.2
   sqflite: ^2.4.1
   path: ^1.9.1

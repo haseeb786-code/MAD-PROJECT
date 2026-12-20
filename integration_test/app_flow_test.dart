@@ -7,10 +7,17 @@ void main(){
  testWidgets('Android onboarding, planning, journal and progress', (tester) async {
    await app.main();
    await tester.pumpAndSettle();
-   if(find.text('Parent').evaluate().isNotEmpty && find.text('Choose a profile').evaluate().isNotEmpty){
-     await tester.tap(find.text('Parent'));
-     await tester.pumpAndSettle();
+   for(var i=0;i<100 && find.text('Sign in').evaluate().isEmpty;i++){
+     await tester.pump(const Duration(milliseconds:100));
    }
+   await tester.enterText(find.byType(TextField),'Home4826');
+   await tester.ensureVisible(find.text('Sign in'));
+   await tester.pumpAndSettle();
+   await tester.tap(find.text('Sign in'));
+   for(var i=0;i<300 && find.text('Plan').evaluate().isEmpty;i++){
+     await tester.pump(const Duration(milliseconds:100));
+   }
+   await tester.pumpAndSettle();
    await tester.tap(find.text('Plan'));
    await tester.pumpAndSettle();
    await tester.tap(find.text('New activity'));

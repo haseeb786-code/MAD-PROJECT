@@ -2,65 +2,80 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:asd_care_companion/main.dart';
 import 'package:asd_care_companion/data/store.dart';
+import 'package:asd_care_companion/data/round.dart';
 import 'care_test.dart' show FakeRepository;
 
-void main() {
-  testWidgets('four profiles use one plan with distinct actions', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 1000));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(CareApp(repository: FakeRepository()));
+void main(){
+  testWidgets('login masks input and rejects blank passwords',(tester)async{
+    await tester.pumpWidget(CareApp(repository:FakeRepository()));
     await tester.pumpAndSettle();
-    Future<void> tap(String label) async {
-      final target = find.text(label).last;
-      await tester.ensureVisible(target);
-      await tester.pumpAndSettle();
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-    }
-    Future<void> switchTo(String label) async {
-      await tester.tap(find.byTooltip('Switch profile'));
-      await tester.pumpAndSettle();
-      await tap(label);
-    }
-    await tap('Parent');
-    expect(find.text('Hello, Amina'), findsOneWidget);
-    await tap('Load sample records');
-    await switchTo('Caretaker');
-    await tap('Plan');
-    expect(find.text('New activity'), findsNothing);
-    expect(find.text('Morning routine'), findsOneWidget);
-    await tester.tap(find.byType(Checkbox).first);
+    await tester.tap(find.text('Therapist'));
     await tester.pumpAndSettle();
-    await tap('Journal');
-    expect(find.text('New observation'), findsOneWidget);
-    await switchTo('Physician');
-    expect(find.text('2 of 3 complete'), findsOneWidget);
-    await tap('Plan');
-    expect(tester.widget<Checkbox>(find.byType(Checkbox).first).onChanged,isNull);
-    await tap('Journal');
-    expect(find.text('New observation'), findsNothing);
-    await switchTo('Therapist');
-    await tap('Plan');
-    expect(find.text('Communication practice'), findsOneWidget);
-    expect(find.text('Morning routine'), findsNothing);
-    await tap('New activity');
-    expect(find.text('Therapy'), findsWidgets);
+    expect(tester.widget<TextField>(find.byType(TextField)).obscureText,isTrue);
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your password'),findsOneWidget);
+    expect(find.text('Team practice'),findsNothing);
   });
-  test('role names persist separately and sign out clears the session', () async {
-    final db = FakeRepository();
-    final s = CareState(db);
+  test('account separation, locked restart and role permissions',()async{
+    final db=FakeRepository();
+    final s=CareState(db);
     await s.initialize();
-    await s.signIn(CareRole.parent);
+    expect(await s.signIn(CareRole.parent,'Care5732'),isFalse);
+    expect(s.profile,isEmpty);
+    await expectLater(s.advance(text:'Play',number:3),throwsStateError);
+    expect(await s.signIn(CareRole.parent,'Home4826'),isTrue);
     await s.setProfile('Demo Parent');
-    await s.signIn(CareRole.therapist);
-    expect(s.profile,'Sara');
-    final restored = CareState(db);
-    await restored.initialize();
-    expect(restored.role,CareRole.therapist);
-    await restored.signIn(CareRole.parent);
-    expect(restored.profile,'Demo Parent');
-    await restored.signOut();
-    await restored.initialize();
-    expect(restored.profile,isEmpty);
+    await s.addDemo();
+    await s.signOut();
+    final t=CareState(db);
+    await t.initialize();
+    expect(t.profile,isEmpty);
+    expect(t.names[CareRole.parent],'Demo Parent');
+    expect(await t.signIn(CareRole.physician,'View8275'),isTrue);
+    await expectLater(t.saveActivity(t.activities.first.withDone(true)),throwsStateError);
+    await expectLater(t.deleteActivity(t.activities.first.id!),throwsStateError);
+    await expectLater(t.addDemo(),throwsStateError);
+  });
+  test('full handoff with boundary checks, undo, restart and history',()async{
+    final db=FakeRepository();
+    var s=CareState(db);
+    await s.initialize();
+    Future<void> login(CareRole role,String password) async {
+      await s.signOut();
+      expect(await s.signIn(role,password),isTrue);
+    }
+    await login(CareRole.parent,'Home4826');
+    await expectLater(s.advance(text:'Ball',number:9),throwsArgumentError);
+    await s.advance(text:'Pass the ball',number:2);
+    await expectLater(s.advance(text:'Wrong role',number:3),throwsStateError);
+    await login(CareRole.therapist,'Play6194');
+    await expectLater(s.advance(text:'Too short',number:1),throwsArgumentError);
+    await s.advance(text:'Take turns',number:3);
+    await login(CareRole.caretaker,'Care5732');
+    await s.advance();
+    await s.advance(result:Outcome.skipped);
+    await s.advance(undo:true);
+    await s.advance(result:Outcome.independent);
+    s=CareState(db);
+    await s.initialize();
+    expect(s.profile,isEmpty);
+    expect(s.current.independent,1);
+    await login(CareRole.caretaker,'Care5732');
+    await expectLater(s.advance(text:'Early'),throwsStateError);
+    await s.advance(result:Outcome.supported);
+    await s.advance(result:Outcome.independent);
+    await s.advance(text:'Two turns without help');
+    expect(s.current.percent,67);
+    expect(s.current.reached,isTrue);
+    await login(CareRole.physician,'View8275');
+    await s.advance(text:'Please share a follow-up next week');
+    await login(CareRole.parent,'Home4826');
+    await s.advance();
+    await s.initialize();
+    expect(s.history.single.timeline.length,6);
+    expect(s.current.stage,Stage.request);
   });
 }

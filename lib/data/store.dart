@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'access.dart';
+import 'round.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -104,14 +107,61 @@ class CareState extends ChangeNotifier {
   String profile='';
   CareRole role = CareRole.parent;
   final names = <CareRole,String>{};
-  Future<void> signIn(CareRole selected) => _change(() async {
-    await repository.setSetting('activeRole', selected.name);
+
+  Practice current = const Practice();
+  List<Practice> history = [];
+  Future<bool> signIn(CareRole selected, String password) => _change(() async {
+    if (profile.isNotEmpty || !await verifyDemo(selected.name,password)) return false;
     role = selected;
     profile = names[selected] ?? selected.nickname;
+    return true;
   });
-  Future<void> signOut() => _change(() async {
-    await repository.setSetting('activeRole', '');
-    profile = '';
+  Future<void> signOut() => _change(() async {profile='';});
+
+  // Each transition and the history it creates share one atomic SQLite write.
+  Future<void> advance({String text='', int number=0, Outcome? result, bool undo=false}) =>
+      _change(() async {
+    final c=current;
+    if(profile.isEmpty || c.stage.owner!=role.label) throw StateError('Wrong role');
+    final value=text.trim();
+    final now=DateTime.now();
+    final stamp=now.toIso8601String().substring(0,16).replaceFirst('T',' ');
+    final event='$stamp · ${role.label} · ${c.stage.action}';
+    final events=[...c.timeline,event];
+    var archive=history;
+    var next=c.update({'timeline':events});
+    switch(c.stage){
+      case Stage.request:
+        if(value.length<3||value.length>80||number<1||number>8) throw ArgumentError();
+        next=next.update({'goal':value,'target':number,'stage':'design'});
+      case Stage.design:
+        if(value.length<3||value.length>160||number<c.target||number>10) throw ArgumentError();
+        next=next.update({'method':value,'trials':number,'stage':'ready'});
+      case Stage.ready:
+        next=next.update({'stage':'running','start':now.millisecondsSinceEpoch});
+      case Stage.running:
+        final answers=[...c.outcomes];
+        if(undo && answers.isNotEmpty){
+          answers.removeLast();
+          next=c.update({'outcomes':answers});
+        }else if(result!=null && answers.length<c.trials){
+          answers.add(result.name);
+          next=c.update({'outcomes':answers});
+        }else if(result==null && !undo && answers.length==c.trials && value.length>=3 && value.length<=200){
+          final elapsed=now.difference(DateTime.fromMillisecondsSinceEpoch(c.start)).inSeconds;
+          next=next.update({'note':value,'seconds':elapsed<0?0:elapsed,'stage':'review'});
+        }else{throw StateError('Finish all attempts and add an observation');}
+      case Stage.review:
+        if(value.length<3||value.length>240) throw ArgumentError();
+        next=next.update({'feedback':value,'stage':'feedback'});
+      case Stage.feedback:
+        archive=[next,...history];
+        next=const Practice();
+    }
+    await repository.setSetting('practice.v2',jsonEncode({'active':next.toMap(),
+      'history':archive.map((p)=>p.toMap()).toList()}));
+    current=next;
+    history=archive;
   });
   bool loading=true, busy=false;
   String? error;
@@ -121,13 +171,13 @@ class CareState extends ChangeNotifier {
       for (final item in CareRole.values) {
         names[item] = await repository.getSetting('name.${item.name}') ?? item.nickname;
       }
-      final active = await repository.getSetting('activeRole');
-      profile = '';
-      for (final item in CareRole.values) {
-        if (item.name == active) {
-          role = item;
-          profile = names[item]!;
-        }
+
+      profile='';
+      final saved=await repository.getSetting('practice.v2');
+      if(saved!=null){
+        final data=jsonDecode(saved) as Map<String,dynamic>;
+        current=Practice.fromMap(data['active']);
+        history=[for(final item in data['history']) Practice.fromMap(item)];
       }
       await _reload();
     } catch(e) {error='Could not open saved records. Please retry.';}
@@ -144,18 +194,33 @@ class CareState extends ChangeNotifier {
     finally {busy=false;notifyListeners();}
   }
   Future<void> setProfile(String value) => _change(() async {
+    if(profile.isEmpty||value.trim().isEmpty) throw StateError('Sign in');
     await repository.setSetting('name.${role.name}',value);names[role]=value;profile=value;
   });
-  Future<int> saveActivity(Activity item) => _change(()=>repository.saveActivity(item));
-  Future<void> deleteActivity(int id)=>_change(()=>repository.removeActivity(id));
-  Future<void> saveObservation(Observation item)=>_change(()=>repository.saveObservation(item));
-  Future<void> deleteObservation(int id)=>_change(()=>repository.removeObservation(id));
+  Future<int> saveActivity(Activity item) => _change(() async {
+    if(profile.isEmpty) throw StateError('Sign in');
+    if(item.id!=null){
+      final old=activities.firstWhere((a)=>a.id==item.id);
+      if(!role.manages(old.kind)){
+        if(!role.canCheck(old.kind)||!mapEquals(old.withDone(item.done).toMap(),item.toMap())){
+          throw StateError('Cannot edit this activity');
+        }
+        return repository.saveActivity(item);
+      }
+    }
+    if(!role.manages(item.kind)) throw StateError('Cannot plan');
+    return repository.saveActivity(item);
+  });
+  Future<void> deleteActivity(int id)=>_change(() async {if(profile.isEmpty||!role.manages(activities.firstWhere((a)=>a.id==id).kind)) throw StateError('Cannot delete');await repository.removeActivity(id);});
+  Future<void> saveObservation(Observation item)=>_change(() async {if(profile.isEmpty||!role.canLog||(item.id!=null&&role!=CareRole.parent)) throw StateError('Cannot edit');await repository.saveObservation(item);});
+  Future<void> deleteObservation(int id)=>_change(() async {if(profile.isEmpty||role!=CareRole.parent) throw StateError('Cannot delete');await repository.removeObservation(id);});
   List<Activity> forDay(DateTime date)=>activities.where((a)=>a.date==dayKey(date)).toList();
   double completion(DateTime date) {
     final all=forDay(date);
     return all.isEmpty?0:all.where((a)=>a.done).length/all.length;
   }
   Future<void> addDemo() => _change(() async {
+    if(profile.isEmpty||role!=CareRole.parent) throw StateError("Parent only");
     final today=dayKey(DateTime.now());
     if(activities.any((a)=>a.date==today)) return;
     for(final a in [

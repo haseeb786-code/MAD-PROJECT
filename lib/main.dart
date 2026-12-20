@@ -1,3 +1,4 @@
+import 'ui/team.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'data/store.dart';
@@ -34,6 +35,6 @@ class Gate extends StatelessWidget {
       return Scaffold(body:Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
         Text(state.error!),FilledButton(onPressed:state.initialize,child:const Text('Retry'))])));
     }
-    return state.profile.isEmpty?const ProfileScreen():const HomeScreen();
+    return state.profile.isEmpty?const Login():const HomeScreen();
   }
 }
