@@ -50,8 +50,8 @@ class _ReviewPageState extends State<ReviewPage>{
   @override Widget build(BuildContext context){
     final s=context.watch<CareState>();
     final r=s.review;
-    if(r==null)return Scaffold(appBar:AppBar(title:const Text('Case review')),
-      body:const Center(child:Text('No intake shared with this profile.')));
+    if(r==null){return Scaffold(appBar:AppBar(title:const Text('Case review')),
+      body:const Center(child:Text('No intake shared with this profile.')));}
     final parent=s.role==CareRole.parent;
     final intake=parent&&r.step==ReviewStep.intake;
     final assess=s.role==CareRole.therapist&&r.step==ReviewStep.assessment;
