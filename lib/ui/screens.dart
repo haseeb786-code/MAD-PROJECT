@@ -1,3 +1,4 @@
+import 'review_page.dart';
 import 'team.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -46,7 +47,7 @@ class Dashboard extends StatelessWidget{
  final state=context.watch<CareState>();final today=state.forDay(DateTime.now());final count=today.where((a)=>a.done).length;
  return ListView(padding:const EdgeInsets.all(20),children:[
  heading(context,'Hello, ${state.profile}', '${pretty(DateTime.now())} · ${state.role.summary}'),
- const TeamTile(),
+ const TeamTile(),const ReviewTile(),
  if(state.role==CareRole.physician) ...[
    const SizedBox(height:12),
    Card(child:ListTile(leading:const Icon(Icons.visibility_outlined),title:const Text('Plan and journal overview'),
@@ -245,7 +246,7 @@ class SettingsScreen extends StatelessWidget{
    if(context.mounted && state.profile.isEmpty){Navigator.pop(context);}
  })),
  Card(child:ListTile(leading:const Icon(Icons.library_books_outlined),title:const Text('Educational resources'),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const ResourceScreen())))),
- const Card(child:ListTile(leading:Icon(Icons.storage),title:Text('Local storage'),subtitle:Text('Records are saved on this device. No account or cloud sync.'))),
+ const Card(child:ListTile(leading:Icon(Icons.storage),title:Text('Local storage'),subtitle:Text('Records are saved on this device. Local profiles only. No cloud sync.'))),
  const Card(child:ListTile(leading:Icon(Icons.info_outline),title:Text('About this app'),subtitle:Text('SE4192 academic demo. Use synthetic records only. Not a clinical tool.'))),
  ]));}
 }

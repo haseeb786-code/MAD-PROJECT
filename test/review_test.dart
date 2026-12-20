@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:asd_care_companion/data/store.dart';
+import 'package:asd_care_companion/data/review.dart';
+import 'care_test.dart' show FakeRepository;
+
+void main(){
+  test('consent, assignment, revision, release, restart, confirmation',()async{
+    final db=FakeRepository();
+    final s=CareState(db);
+    await s.initialize();
+    await s.signIn(CareRole.parent,'Home4826');
+    await expectLater(s.reviewAction(ReviewAction.send,text:'Play'),throwsStateError);
+    await expectLater(s.reviewAction(ReviewAction.send,text:' ',permission:true),throwsArgumentError);
+    await s.reviewAction(ReviewAction.send,text:'Took turns',permission:true);
+    await expectLater(s.reviewAction(ReviewAction.assess,text:'No access'),throwsStateError);
+    await s.signOut();
+    await s.signIn(CareRole.caretaker,'Care5732');
+    expect(s.review,isNull);
+    await s.signOut();
+    await s.signIn(CareRole.therapist,'Play6194');
+    await s.reviewAction(ReviewAction.assess,text:'Used prompts');
+    await s.signOut();
+    await s.signIn(CareRole.physician,'View8275');
+    await s.reviewAction(ReviewAction.revise,text:'How many?');
+    await s.signOut();
+    await s.signIn(CareRole.therapist,'Play6194');
+    expect(s.review!.request,'How many?');
+    await s.reviewAction(ReviewAction.assess,text:'One prompt');
+    expect(s.review!.version,2);
+    await s.signOut();
+    await s.signIn(CareRole.physician,'View8275');
+    await s.reviewAction(ReviewAction.release,text:'We reviewed the game');
+    final reopened=CareState(db);
+    await reopened.initialize();
+    expect(reopened.review,isNull);
+    await reopened.signIn(CareRole.parent,'Home4826');
+    expect(reopened.review!.assessment,isEmpty);
+    expect(reopened.review!.family,'We reviewed the game');
+    await reopened.reviewAction(ReviewAction.confirm);
+    expect(reopened.review!.step,ReviewStep.confirmed);
+    await reopened.reviewAction(ReviewAction.reset);
+    expect(reopened.review!.step,ReviewStep.intake);
+  });
+  test('withdrawal removes shared record and follow-up spans year end',(){
+    final r=const Review().apply('parent',ReviewAction.send,text:'Example',permission:true);
+    expect(r.apply('parent',ReviewAction.withdraw).intake,isEmpty);
+    final submitted=r.apply('therapist',ReviewAction.assess,text:'Observed');
+    final released=submitted.apply('physician',ReviewAction.release,text:'Summary',now:DateTime(2026,12,28));
+    expect(released.followUp,'2027-01-04');
+  });
+  test('plan editing, deletion, journal additions, sample guard and permissions',()async{
+    final s=CareState(FakeRepository());
+    await s.initialize();
+    await s.signIn(CareRole.parent,'Home4826');
+    await s.addDemo();await s.addDemo();
+    expect(s.activities.length,3);
+    final id=s.activities.first.id!;
+    await s.saveActivity(Activity(id:id,title:'Game',date:dayKey(DateTime.now()),kind:'Routine'));
+    await s.signOut();
+    await s.signIn(CareRole.caretaker,'Care5732');
+    await s.saveActivity(s.activities.firstWhere((a)=>a.id==id).withDone(true));
+    expect(s.completion(DateTime.now()),closeTo(2/3,0.001));
+    await expectLater(s.deleteActivity(id),throwsStateError);
+    await s.saveObservation(const Observation(date:'2026-12-20',context:'Game',mood:'Calm',note:'Took turns'));
+    expect(s.observations.length,2);
+    await expectLater(s.deleteObservation(1),throwsStateError);
+    await s.signOut();
+    await s.signIn(CareRole.parent,'Home4826');
+    await s.deleteActivity(id);
+    expect(s.activities.length,2);
+  });
+}

@@ -5,6 +5,13 @@ import 'package:asd_care_companion/main.dart' as app;
 void main(){
  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
  testWidgets('Android onboarding, planning, journal and progress', (tester) async {
+   Future<void> waitFor(String label) async {
+     for(var i=0;i<150 && find.text(label).hitTestable().evaluate().isEmpty;i++){
+       await tester.pump(const Duration(milliseconds:100));
+     }
+     await tester.pumpAndSettle();
+     expect(find.text(label).hitTestable(),findsWidgets);
+   }
    await app.main();
    await tester.pumpAndSettle();
    for(var i=0;i<100 && find.text('Sign in').evaluate().isEmpty;i++){
@@ -28,6 +35,7 @@ void main(){
    await tester.pumpAndSettle();
    await tester.tap(find.text('Save activity'));
    await tester.pumpAndSettle();
+   await waitFor('Daily plan');
    expect(find.text('Demo reading'),findsWidgets);
    final tile=find.ancestor(of:find.text('Demo reading').first,matching:find.byType(ListTile));
    final box = find.descendant(of:tile,matching:find.byType(Checkbox));
@@ -45,6 +53,7 @@ void main(){
    await tester.ensureVisible(find.text('Save observation'));
    await tester.pumpAndSettle();
    await tester.tap(find.text('Save observation'));await tester.pumpAndSettle();
+   await waitFor('Behavior journal');
    expect(find.text('Reading together'),findsWidgets);
 
    await tester.tap(find.text('Progress'));await tester.pumpAndSettle();

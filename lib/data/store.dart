@@ -1,3 +1,4 @@
+import 'review.dart';
 import 'dart:convert';
 import 'access.dart';
 import 'round.dart';
@@ -108,6 +109,30 @@ class CareState extends ChangeNotifier {
   CareRole role = CareRole.parent;
   final names = <CareRole,String>{};
 
+  Review _review=const Review();
+  Review? get review {
+    if(profile.isEmpty||role==CareRole.caretaker) return null;
+    if(role!=CareRole.parent) return _review.step==ReviewStep.intake?null:_review;
+    // Only released summaries are visible to the family, never staff drafts.
+    return Review.fromMap({..._review.toMap(),'assessment':'','request':''});
+  }
+
+  Future<void> reviewAction(ReviewAction action,{String text='',bool permission=false}) =>
+    _change(() async {
+      if(profile.isEmpty) throw StateError('Sign in');
+      final updated=_review.apply(role.name,action,text:text,permission:permission,snapshot:summary);
+      await repository.setSetting('review.v1',jsonEncode(updated.toMap()));
+      _review=updated;
+    });
+
+  String get summary {
+    final now=DateTime.now();
+    final days=List.generate(7,(i)=>dayKey(DateTime(now.year,now.month,now.day-i)));
+    final records=activities.where((a)=>days.contains(a.date)).toList();
+    final count=observations.where((o)=>days.contains(o.date)).length;
+    final practice=history.isEmpty?'No archived practice':'Last practice: ${history.first.percent}% independent';
+    return '7 days · ${records.where((a)=>a.done).length}/${records.length} activities complete · $count journal entries. $practice.';
+  }
   Practice current = const Practice();
   List<Practice> history = [];
   Future<bool> signIn(CareRole selected, String password) => _change(() async {
@@ -173,6 +198,8 @@ class CareState extends ChangeNotifier {
       }
 
       profile='';
+      final reviewJson=await repository.getSetting('review.v1');
+      _review=reviewJson==null?const Review():Review.fromMap(jsonDecode(reviewJson));
       final saved=await repository.getSetting('practice.v2');
       if(saved!=null){
         final data=jsonDecode(saved) as Map<String,dynamic>;
